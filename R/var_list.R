@@ -89,7 +89,8 @@
 #' \code{\link{causal_direction}},
 #' \code{\link{causal_sign}},
 #' \code{\link{cld_plot}},
-#' \code{\link{search_literature}}
+#' \code{\link{search_literature}},
+#' \code{\link{check_llm}}
 #'
 #' @examples
 #' \dontrun{

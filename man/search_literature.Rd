@@ -89,7 +89,8 @@ literature$edge_list_with_lit
 \code{\link{causal_relation}},
 \code{\link{causal_direction}},
 \code{\link{causal_sign}},
-\code{\link{cld_plot}}
+\code{\link{cld_plot}},
+\code{\link{check_llm}}
 }
 \author{
 Meike Waaijers

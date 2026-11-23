@@ -57,6 +57,13 @@
 #' }
 #' The results are also printed as messages.
 #'
+#' @seealso
+#' \code{\link{cld}},
+#' \code{\link{var_list}},
+#' \code{\link{causal_relation}},
+#' \code{\link{causal_direction}},
+#' \code{\link{causal_sign}}
+#'
 #' @examples
 #' \dontrun{
 #' check_llm("gpt-4o")
