@@ -43,7 +43,7 @@ test_that("Invalid topic parameter causes error", {
   testthat::expect_error(CLDassist::causal_direction(topic = 123,
                                                      relation_df = relation_df,
                                                      relation_threshold = 50,
-                                                     LLM_model = "gpt-4",
+                                                     LLM_model = "gpt-4o",
                                                      max_tokens = 1000),
                          "'topic' should be a single non-empty character string or NULL.")
 })
@@ -52,7 +52,7 @@ test_that("Invalid relation_df parameter causes error", {
   testthat::expect_error(CLDassist::causal_direction(topic = "Climate Change",
                                                      relation_df = "not_a_dataframe",
                                                      relation_threshold = 50,
-                                                     LLM_model = "gpt-4",
+                                                     LLM_model = "gpt-4o",
                                                      max_tokens = 1000),
                          "'relation_df' should be a dataframe.")
 })
@@ -62,7 +62,7 @@ test_that("Invalid columns in relation_df cause error", {
   testthat::expect_error(CLDassist::causal_direction(topic = "Climate Change",
                                                      relation_df = relation_df,
                                                      relation_threshold = 50,
-                                                     LLM_model = "gpt-4",
+                                                     LLM_model = "gpt-4o",
                                                      max_tokens = 1000),
                          "'relation_df' should have three columns named 'var1', 'var2' and 'prob_causal'.")
 })
@@ -72,7 +72,7 @@ test_that("Invalid relation_threshold parameter causes error", {
   testthat::expect_error(CLDassist::causal_direction(topic = "Climate Change",
                                                      relation_df = relation_df,
                                                      relation_threshold = -10,
-                                                     LLM_model = "gpt-4",
+                                                     LLM_model = "gpt-4o",
                                                      max_tokens = 1000),
                          "'relation_threshold' should be a number between 0 and 100, and cannot have more than two decimal points.")
 })
@@ -97,12 +97,12 @@ test_that("Invalid max_tokens parameter causes error for gpt-4o", {
                          "For 'gpt-4o', 'max_tokens' should be a whole number above 0, and not higher than 6000.")
 })
 
-test_that("Invalid max_tokens parameter causes error for gpt-3.5-turbo", {
+test_that("Non-numeric max_tokens causes error", {
   relation_df <- data.frame(var1 = c("A", "B"), var2 = c("B", "C"), prob_causal = c(60, 70))
   testthat::expect_error(CLDassist::causal_direction(topic = "Climate Change",
                                                      relation_df = relation_df,
                                                      relation_threshold = 50,
-                                                     LLM_model = "gpt-3.5-turbo",
+                                                     LLM_model = "gpt-4o",
                                                      max_tokens = "4000"),
-                         "For 'gpt-3.5-turbo', 'max_tokens' should be a whole number above 0, and not higher than 3000.")
+                         "For 'gpt-4o', 'max_tokens' should be a whole number above 0, and not higher than 6000.")
 })

@@ -54,7 +54,7 @@ Access help files for specific functions as needed.
 
 #### Choosing a Large Language Model (LLM)
 
-By default, `CLDassist` uses OpenAI's `gpt-4o`. Other built-in OpenAI models are `"gpt-4"`, `"gpt-4-turbo"` and `"gpt-3.5-turbo"`. In addition, any model from a supported provider can be used by writing it as `"<provider>/<model name>"` in the `LLM_model` argument. The supported providers are `openai`, `deepseek`, `together` and `huggingface`. Via Hugging Face, many open-weight models can be used with a single Hugging Face token, for example:
+By default, `CLDassist` uses OpenAI's `gpt-4o`. In addition, any other model from a supported provider can be used by writing it as `"<provider>/<model name>"` in the `LLM_model` argument. The supported providers are `openai`, `deepseek`, `together` and `huggingface`. Via Hugging Face, many open-weight models can be used with a single Hugging Face token, for example:
 
 ```{r eval=FALSE}
 rel <- causal_relation(topic = "addiction",

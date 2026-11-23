@@ -8,7 +8,7 @@
 
 ## Breaking changes
 
-* Removed the built-in models `"mixtral"` and `"llama-3"`, which are no longer offered by their providers. Open-weight models can now be used via the supported providers.
+* Removed the built-in models `"gpt-4"`, `"gpt-4-turbo"`, `"gpt-3.5-turbo"`, `"mixtral"` and `"llama-3"`, which are no longer offered by their providers. Other models can now be used via the supported providers, written as `"<provider>/<model name>"` (e.g., `"openai/<model name>"`, `"huggingface/meta-llama/Llama-3.3-70B-Instruct"` or `"huggingface/moonshotai/Kimi-K2.6"`).
 * `causal_sign()` now only takes the `direction_df` output of `causal_direction()` (argument `direction_df`, with `direction_threshold`).
 * `cld_plot()` now takes a single `sign_df` and returns `sign_edge_list` (previously `rel_sign_edge_list` and `dir_sign_edge_list`). Edge lists now include a `color` column.
 * `causal_threshold` was renamed to `relation_threshold`.

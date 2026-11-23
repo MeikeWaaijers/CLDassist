@@ -39,7 +39,7 @@ test_that("causal_relation() works", {
 test_that("Invalid topic parameter causes error", {
   testthat::expect_error(CLDassist::causal_relation(topic = 123,
                                                     variable_list = c("CO2", "Temperature", "Sea Level"),
-                                                    LLM_model = "gpt-4",
+                                                    LLM_model = "gpt-4o",
                                                     max_tokens = 1000),
                          "'topic' should be a single non-empty character string or NULL.")
 })
@@ -47,7 +47,7 @@ test_that("Invalid topic parameter causes error", {
 test_that("Invalid variable_list parameter causes error", {
   testthat::expect_error(CLDassist::causal_relation(topic = "Climate Change",
                                                     variable_list = "not_a_vector",
-                                                    LLM_model = "gpt-4",
+                                                    LLM_model = "gpt-4o",
                                                     max_tokens = 1000),
                          "'variable_list' should be a vector containing more than one variables.")
 })
@@ -55,7 +55,7 @@ test_that("Invalid variable_list parameter causes error", {
 test_that("Invalid entries in variable_list cause error", {
   testthat::expect_error(CLDassist::causal_relation(topic = "Climate Change",
                                                     variable_list = list(123, "Temperature", "Sea Level"),
-                                                    LLM_model = "gpt-4",
+                                                    LLM_model = "gpt-4o",
                                                     max_tokens = 1000),
                          "All entries in 'variable_list' should be character strings.")
 })
@@ -76,10 +76,10 @@ test_that("Invalid max_tokens parameter causes error for gpt-4o", {
                          "For 'gpt-4o', 'max_tokens' should be a whole number above 0, and not higher than 6000.")
 })
 
-test_that("Invalid max_tokens parameter causes error for gpt-3.5-turbo", {
+test_that("Non-numeric max_tokens causes error", {
   testthat::expect_error(CLDassist::causal_relation(topic = "Climate Change",
                                                     variable_list = c("CO2", "Temperature", "Sea Level"),
-                                                    LLM_model = "gpt-3.5-turbo",
+                                                    LLM_model = "gpt-4o",
                                                     max_tokens = "4000"),
-                         "For 'gpt-3.5-turbo', 'max_tokens' should be a whole number above 0, and not higher than 3000.")
+                         "For 'gpt-4o', 'max_tokens' should be a whole number above 0, and not higher than 6000.")
 })

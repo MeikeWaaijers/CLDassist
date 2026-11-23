@@ -61,10 +61,7 @@
 }
 
 ## Built-in OpenAI models, with their maximum number of tokens
-.legacy_llm_models <- c("gpt-4o" = 6000,
-                        "gpt-4" = 6000,
-                        "gpt-4-turbo" = 6000,
-                        "gpt-3.5-turbo" = 3000)
+.legacy_llm_models <- c("gpt-4o" = 6000)
 
 
 ## Split "<provider>/<model name>" into its two parts

@@ -115,7 +115,7 @@ LLM <- function(prompt = prompt,
 
     output <- content$choices[[1]]$message$content
 
-  } else if (LLM_model == "gpt-4o" | LLM_model == "gpt-4" | LLM_model == "gpt-4-turbo" | LLM_model == "gpt-3.5-turbo") {
+  } else if (LLM_model == "gpt-4o") {
 
     api_key <- get_api_key("openai",
                            update_key = update_key)

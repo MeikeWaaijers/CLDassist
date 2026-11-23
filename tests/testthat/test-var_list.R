@@ -36,7 +36,7 @@ test_that("Invalid topic parameter causes error", {
   testthat::expect_error(CLDassist::var_list(topic = 123,
                                              n_final = 5,
                                              n_variables = 10,
-                                             LLM_model = "gpt-4",
+                                             LLM_model = "gpt-4o",
                                              max_tokens = 1000),
                          "'topic' should be a single non-empty character string.")
 })
@@ -45,7 +45,7 @@ test_that("Invalid n_variables parameter causes error", {
   testthat::expect_error(CLDassist::var_list(topic = "Climate Change",
                                              n_final = 5,
                                              n_variables = -1,
-                                             LLM_model = "gpt-4",
+                                             LLM_model = "gpt-4o",
                                              max_tokens = 1000),
                          "'n_variables' should be a whole number above 0 or the input should be 'all'.")
 })
@@ -54,7 +54,7 @@ test_that("Invalid n_final parameter causes error", {
   testthat::expect_error(CLDassist::var_list(topic = "Climate Change",
                                              n_final = -5,
                                              n_variables = 10,
-                                             LLM_model = "gpt-4",
+                                             LLM_model = "gpt-4o",
                                              max_tokens = 1000),
                          "'n_final' should be a whole number above 0.")
 })
@@ -77,11 +77,11 @@ test_that("Invalid max_tokens parameter causes error for gpt-4o", {
                          "For 'gpt-4o', 'max_tokens' should be a whole number above 0, and not higher than 6000.")
 })
 
-test_that("Invalid max_tokens parameter causes error for gpt-3.5-turbo", {
+test_that("Non-numeric max_tokens causes error", {
   testthat::expect_error(CLDassist::var_list(topic = "Climate Change",
                                              n_final = 5,
                                              n_variables = 10,
-                                             LLM_model = "gpt-3.5-turbo",
+                                             LLM_model = "gpt-4o",
                                              max_tokens = "4000"),
-                         "For 'gpt-3.5-turbo', 'max_tokens' should be a whole number above 0, and not higher than 3000.")
+                         "For 'gpt-4o', 'max_tokens' should be a whole number above 0, and not higher than 6000.")
 })
