@@ -41,7 +41,7 @@
 #' \code{\link{var_list}} --> \code{\link{causal_relation}} --> \code{\link{causal_direction}} --> \code{\link{causal_sign}} --> \code{\link{cld_plot}} --> \code{\link{search_literature}}
 #'
 #' @param topic A character vector specifying the topic for which a CLD should be developed. If it is not feasible to identify a particular topic, the argument can be set to NULL.
-#' @param edge_list A data frame representing a causal edge list, with one row per putative causal relationship. Must contain at least two columns: \code{from}, a character column naming the cause variable; and \code{to}, a character column naming the dependent variable. The edge list may contain additional columns (e.g., \code{weight}, \code{sign}) produced by other \code{CLDassist} functions; these are accepted but not used by \code{search_literature()}. By default, all edges are searched, including those below the thresholds, so that rejected relationships can also be checked; to search only the plotted edges, filter the edge list first (e.g. \code{edge_list[edge_list$weight > 50, ]}).
+#' @param edge_list A data frame representing a causal edge list, with one row per putative causal relationship. Must contain at least two columns: \code{from}, a character column naming the cause variable; and \code{to}, a character column naming the dependent variable. The edge list may contain additional columns (e.g., \code{weight}, \code{sign}) produced by other \code{CLDassist} functions; these are accepted but not used by \code{search_literature()}. Each variable pair is searched only once: if both \code{A -> B} and \code{B -> A} are in the edge list (e.g., a reciprocal relationship), both rows get the same result. By default, all edges are searched, including those below the thresholds, so that rejected relationships can also be checked; to search only the plotted edges, filter the edge list first (e.g. \code{edge_list[edge_list$weight > 50, ]}).
 #' @param scientific If \code{scientific = TRUE } (default), the LLM is asked to search scientific literature. If \code{FALSE}, any credible source is allowed.
 #' @param LLM_model The LLM model that should be used to generate output. As of now, only \code{"gpt-4.1"} is available for this function. Other models may be added in future updates.
 #' @param max_tokens The maximum number of tokens the LLM should generate. Be careful when adjusting this argument. Reducing the maximum token limit will reduce the cost but may result in incomplete answers. Conversely, increasing the token limit can be advantageous for obtaining more detailed responses. The maximum number of tokens depends on the model. As of now, only \code{"gpt-4.1"} is supported for this function, with a maximum token limit of \code{6000}.
@@ -165,13 +165,18 @@ search_literature <- function(topic,
 
   literature_prompts <- prompts_data[prompts_data$Function == "literature", ]
 
-  n_edges <- nrow(edge_list)
+  # Search each variable pair only once: 'A -> B' and 'B -> A' give the same prompts,
+  # because both variable orders are queried anyway. The results are copied to both rows.
+  pair_key <- paste(pmin(edge_list$from, edge_list$to), pmax(edge_list$from, edge_list$to), sep = "\r")
+  first_row <- !duplicated(pair_key)
+  pairs <- edge_list[first_row, c("from", "to"), drop = FALSE]
+  n_pairs <- nrow(pairs)
 
   # Initialize storage
-  runs <- vector("list", n_edges * 2)
-  raw_LLM <- vector("list", n_edges * 2)
-  all_literature <- vector("list", n_edges * 2)
-  explanation <- vector("list", n_edges * 2)
+  runs <- vector("list", n_pairs * 2)
+  raw_LLM <- vector("list", n_pairs * 2)
+  all_literature <- vector("list", n_pairs * 2)
+  explanation <- vector("list", n_pairs * 2)
 
   # Which source
   if (scientific) {
@@ -182,17 +187,13 @@ search_literature <- function(topic,
 
   idx <- 0
 
-  ## Loop over all edges, and for each edge, over both variable orders
-  for (j in 1:n_edges) {
+  ## Loop over all unique variable pairs, and for each pair, over both variable orders
+  for (j in seq_len(n_pairs)) {
 
-    message(sprintf("Processing edge: %d/%d", j, n_edges))
+    message(sprintf("Processing variable pair: %d/%d", j, n_pairs))
 
-    var_1 <- edge_list[j, "from"]
-    var_2 <- edge_list[j, "to"]
-
-    # Store the two runs for this edge locally, so they can be combined right after.
-    edge_explanations <- vector("list", 2)
-    edge_literature <- vector("list", 2)
+    var_1 <- pairs[j, "from"]
+    var_2 <- pairs[j, "to"]
 
     for (o in 1:2) {
 
@@ -227,17 +228,11 @@ search_literature <- function(topic,
         all_literature[[idx]] <- result$sources
         raw_LLM[[idx]] <- c(prompt = prompt, result$raw_content)
 
-        edge_explanations[[o]] <- result$output
-        edge_literature[[o]] <- result$sources
-
       }, error = function(e) {
-        message(sprintf("Error at edge %d, order %d (%s -> %s): %s", j, o, var_1, var_2, e$message))
+        message(sprintf("Error at variable pair %d, order %d (%s -> %s): %s", j, o, var_1, var_2, e$message))
         runs[[idx]] <<- NA
         all_literature[idx] <<- list(NULL)
         raw_LLM[[idx]] <<- list(prompt = prompt, error = e$message)
-
-        edge_explanations[[o]] <<- NA
-        edge_literature[[o]] <<- NULL
       })
     }
   }
@@ -263,13 +258,13 @@ search_literature <- function(topic,
     })
   }
 
-  ## Combine results: for each edge, merge both query rounds into a single explanation string and a single literature string
+  ## Combine results: for each variable pair, merge both query rounds into a single explanation string and a single literature string
   edge_list_out <- edge_list
 
-  combined_explanation <- character(n_edges)
-  combined_literature <- character(n_edges)
+  combined_explanation <- character(n_pairs)
+  combined_literature <- character(n_pairs)
 
-  for (j in seq_len(n_edges)) {
+  for (j in seq_len(n_pairs)) {
 
     idx_1 <- (j - 1) * 2 + 1
     idx_2 <- (j - 1) * 2 + 2
@@ -288,8 +283,10 @@ search_literature <- function(topic,
     combined_literature[j] <- if (length(combined_lit) == 0) NA_character_ else paste(combined_lit, collapse = "; ")
   }
   combined_literature <- gsub("[?&]utm_source=openai", "", combined_literature)
-  edge_list_out$url <- combined_literature
-  edge_list_out$explanation <- combined_explanation
+  # Copy the results of each pair to all rows of that pair (e.g., both 'A -> B' and 'B -> A')
+  pair_of_row <- match(pair_key, pair_key[first_row])
+  edge_list_out$url <- combined_literature[pair_of_row]
+  edge_list_out$explanation <- combined_explanation[pair_of_row]
 
   # Add raw_LLM to output
   tryCatch({
